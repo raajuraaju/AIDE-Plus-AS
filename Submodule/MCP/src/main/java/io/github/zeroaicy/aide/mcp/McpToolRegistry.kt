@@ -249,7 +249,7 @@ class McpToolRegistry(
                     return
                 }
                 if (child.isDirectory && child.name in ignoredDirs) continue
-                val relative = child.canonicalFile.path.removePrefix(root.path).trimStart(File.separator)
+                val relative = child.canonicalFile.path.removePrefix(root.path).trimStart(File.separatorChar)
                 items.add(if (child.isDirectory) "$relative/" else relative)
                 if (child.isDirectory && depth < maxDepth) {
                     walk(child, depth + 1)
@@ -373,7 +373,7 @@ class McpToolRegistry(
                 if (child.isDirectory) {
                     if (child.name !in ignoredDirs) scan(child)
                 } else if (child.isFile && child.length() <= MAX_SEARCH_FILE_BYTES && isTextExtension(child.extension)) {
-                    val relative = child.canonicalFile.path.removePrefix(root.path).trimStart(File.separator)
+                    val relative = child.canonicalFile.path.removePrefix(root.path).trimStart(File.separatorChar)
                     runCatching {
                         child.useLines(Charsets.UTF_8) { seq ->
                             var lineNo = 0
@@ -397,7 +397,7 @@ class McpToolRegistry(
         }
         if (base.isFile) {
             val parent = base.parentFile ?: root
-            val relative = base.canonicalFile.path.removePrefix(root.path).trimStart(File.separator)
+            val relative = base.canonicalFile.path.removePrefix(root.path).trimStart(File.separatorChar)
             base.useLines(Charsets.UTF_8) { seq ->
                 var lineNo = 0
                 for (line in seq) {
