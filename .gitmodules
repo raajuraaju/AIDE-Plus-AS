@@ -1,0 +1,6 @@
+[submodule "Submodule/AIDE/AIDE-Plus"]
+	path = Submodule/AIDE/AIDE-Plus
+	url = https://github.com/2659170494/AIDE-Plus.git
+[submodule "Submodule/Termux/AIDE-Termux"]
+	path = Submodule/Termux/AIDE-Termux
+	url = https://github.com/AndroidIDE-CN/AIDE-Termux

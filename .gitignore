@@ -1,0 +1,25 @@
+*.iml
+/local.properties
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+ids-default.txt
+ids-termux.txt
+version.txt
+
+# 项目排除路径
+/.gradle
+/.idea/caches
+/.idea/shelf
+/.kotlin
+/AIDELibrary
+/build
+/build-logic/build/
+/build-logic/.gradle

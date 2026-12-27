@@ -1,0 +1,7 @@
+<resources>
+    <string name="mcp_title">AI MCP Server</string>
+    <string name="mcp_shortcut_short">AI MCP</string>
+    <string name="mcp_shortcut_long">AI MCP Server Settings</string>
+    <string name="templates_shortcut_short">New App</string>
+    <string name="templates_shortcut_long">New Modern Android Project</string>
+</resources>

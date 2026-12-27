@@ -1,0 +1,108 @@
+name: Build & Publish APK
+
+on:
+  push:
+    branches: [ "master", "main" ]
+    tags:
+      - "v*"
+  pull_request:
+    branches: [ "master", "main" ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  test-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run MCP unit tests
+        env:
+          GRADLE_OPTS: -Xmx3g -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+        run: ./gradlew :Submodule:MCP:testDebugUnitTest --no-daemon --stacktrace
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test-mcp
+
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [ default, termux ]
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Verify submodule checkouts
+        run: |
+          if [ ! -d "Submodule/AIDE/AIDE-Plus/appAideBase" ]; then
+            echo "Fetching AIDE-Plus submodule from mirror..."
+            git -C Submodule/AIDE/AIDE-Plus remote set-url origin https://github.com/2659170494/AIDE-Plus.git
+            git -C Submodule/AIDE/AIDE-Plus fetch --depth 1 origin f1053d3eca43f1192134121e65135a0113f16a94
+            git -C Submodule/AIDE/AIDE-Plus checkout -f FETCH_HEAD
+          fi
+          git submodule status
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build release APK (${{ matrix.flavor }})
+        env:
+          GRADLE_OPTS: -Xmx3g -Dorg.gradle.jvmargs="-Xmx5g -Dkotlin.daemon.jvm.options=-Xmx2560m -Dfile.encoding=UTF-8"
+        run: ./gradlew :app_flavor:${{ matrix.flavor }}:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect built APK
+        id: collect_apk
+        run: |
+          mkdir -p dist
+          APK=$(find "build/app_flavor-${{ matrix.flavor }}/outputs/apk" -name "AIDE-Plus-*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            APK=$(find "build/app_flavor-${{ matrix.flavor }}/outputs/apk" -name "*.apk" | head -n 1)
+          fi
+          if [ -z "$APK" ]; then
+            echo "No APK found for flavor ${{ matrix.flavor }}"
+            find "build/app_flavor-${{ matrix.flavor }}" -maxdepth 5 || true
+            exit 1
+          fi
+          OUT="dist/AIDE-Plus-${{ matrix.flavor }}.apk"
+          cp "$APK" "$OUT"
+          echo "apk_path=$OUT" >> "$GITHUB_OUTPUT"
+          ls -lh "$OUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIDE-Plus-${{ matrix.flavor }}
+          path: ${{ steps.collect_apk.outputs.apk_path }}
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.collect_apk.outputs.apk_path }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

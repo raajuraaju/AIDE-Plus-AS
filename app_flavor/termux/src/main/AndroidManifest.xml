@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Android 13–16 runtime & foreground service readiness -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application tools:ignore="MissingApplicationIcon">
+        <!-- Restrict internal multi-process engine service to this app's UID -->
+        <service
+            android:name="io.github.zeroaicy.aide.services.ZeroAicyCodeAnalysisEngineService"
+            android:exported="false"
+            tools:replace="android:exported" />
+
+        <!-- Home-screen shortcuts for AI MCP Server & Modern Project Templates -->
+        <activity
+            android:name="io.github.zeroaicy.aide.activity.ZeroAicyMainActivity"
+            tools:node="merge">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/aide_ai_shortcuts" />
+        </activity>
+
+        <!-- Remove deprecated/legacy metadata no longer needed -->
+        <meta-data
+            android:name="android.support.VERSION"
+            tools:node="remove" />
+        <meta-data
+            android:name="android.arch.lifecycle.VERSION"
+            tools:node="remove" />
+    </application>
+
+</manifest>

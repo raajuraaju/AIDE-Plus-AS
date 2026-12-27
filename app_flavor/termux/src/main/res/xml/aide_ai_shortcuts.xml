@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_mcp_server"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_share"
+        android:shortcutShortLabel="@string/mcp_shortcut_short"
+        android:shortcutLongLabel="@string/mcp_shortcut_long">
+        <intent
+            android:action="io.github.zeroaicy.aide.action.OPEN_MCP_SETTINGS"
+            android:targetClass="io.github.zeroaicy.aide.mcp.McpSettingsActivity"
+            android:targetPackage="io.github.zeroaicy.aide2" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_modern_project"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_add"
+        android:shortcutShortLabel="@string/templates_shortcut_short"
+        android:shortcutLongLabel="@string/templates_shortcut_long">
+        <intent
+            android:action="io.github.zeroaicy.aide.action.NEW_MODERN_PROJECT"
+            android:targetClass="io.github.zeroaicy.aide.mcp.McpSettingsActivity"
+            android:targetPackage="io.github.zeroaicy.aide2" />
+    </shortcut>
+</shortcuts>
